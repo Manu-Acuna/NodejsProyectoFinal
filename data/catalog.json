@@ -1,0 +1,53 @@
+{
+  "categorias": [
+    {
+      "id": 1,
+      "nombre": "stickers"
+    },
+    {
+      "id": 2,
+      "nombre": "agendas"
+    },
+    {
+      "id": 3,
+      "nombre": "fotoimanes"
+    }
+  ],
+  "productos": [
+    {
+      "id": 1,
+      "nombre": "Sticker holo Boca",
+      "precio": 1000,
+      "stock": 10,
+      "categoriaId": 1
+    },
+    {
+      "id": 2,
+      "nombre": "Sticker holo River",
+      "precio": 1000,
+      "stock": 10,
+      "categoriaId": 1
+    },
+    {
+      "id": 3,
+      "nombre": "Agenda Boca 2027",
+      "precio": 20000,
+      "stock": 5,
+      "categoriaId": 2
+    },
+    {
+      "id": 4,
+      "nombre": "Agenda River 2027",
+      "precio": 20000,
+      "stock": 4,
+      "categoriaId": 2
+    },
+    {
+      "id": 5,
+      "nombre": "fotoiman Boca Jrs",
+      "precio": 2500,
+      "stock": 20,
+      "categoriaId": 3
+    }
+  ]
+}

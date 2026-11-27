@@ -1,0 +1,21 @@
+{"usuarios":[
+    {
+        "id": 1,
+        "nombre": "Emanuel Acuña",
+        "email": "manu123@ejemplo.com",
+        "password": "123456",
+        "direccion": "mi casita 1234",
+        "rol": 1
+    }
+  ],
+  "roles": [
+    {
+        "id": 1,
+        "nombre": "admin"
+    },
+    {
+        "id": 2,
+        "nombre": "usuario"
+    }
+  ]
+}

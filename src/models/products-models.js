@@ -67,18 +67,3 @@ export const actualizar = async (id, {nombre, precio, stock, categoriaId}) => {
 
     return {id: docSnapshot.id, nombre, precio, stock, categoriaId};
 }
-
-export const actualizarStock = async () => {
-
-}
-
-export const modificarPrecio = async (id, nuevoPrecio) => {
-    const catalog = await readCatalog();
-    const index = catalog.productos.findIndex(p => p.id === parseInt(id));
-    if(index !== -1) {
-        catalog.productos[index].precio = nuevoPrecio;
-        await writeCatalog(catalog);
-        return catalog.productos[index];
-    }
-    return null;
-}

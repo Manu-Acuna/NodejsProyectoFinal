@@ -39,7 +39,13 @@ export const eliminarProducto = async (req, res) => {
     try {
         const {id} = req.params;
         const deleted = await productsModel.eliminar(id);
-        deleted ? res.json({message: "Producto eliminado"}) : res.status(404).json({error: "Producto no encontrado"});
+        
+        if(!deleted) {
+            return res.status(404).json({error: "Producto no encontrado"});
+        }
+
+        res.send({message: "Producto eliminado correctamente", deleted});
+
     } catch (error) {
         res.status(500).json({error: "Error al eliminar el producto"});
     }

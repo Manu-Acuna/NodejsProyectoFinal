@@ -3,6 +3,7 @@ import cors from "cors";
 import productsrouter from "./src/routes/products-router.js";
 import categoriasrouter from "./src/routes/categorias-router.js";
 import authRouter from "./src/routes/auth-router.js";
+import "dotenv/config";
 
 const app = express();
 
@@ -23,7 +24,7 @@ app.use("/api/productos",productsrouter);
 app.use("/api/categorias",categoriasrouter);
 app.use("/api/auth",authRouter);
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
     console.log(`http://localhost:${PORT}`)

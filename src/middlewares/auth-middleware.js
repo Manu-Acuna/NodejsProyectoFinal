@@ -7,7 +7,7 @@ export const authenticateToken = (req, res, next) => {
     const prefix = "Bearer ";
 
     if (!authHeader || !authHeader.startsWith(prefix)) {
-        return res.status(401).send("Acceso no autorizado?.");
+        return res.status(401).send("Acceso no autorizado");
     }
 
     const token = authHeader.slice(prefix.length);
@@ -17,6 +17,6 @@ export const authenticateToken = (req, res, next) => {
         req.user = decoded;
         next();
     } catch (err) {
-        return res.status(401).send("Acceso no autorizado!");
+        return res.status(401).send("Acceso no autorizado");
     }
 };

@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import productsrouter from "./src/routes/products-router.js";
 import categoriasrouter from "./src/routes/categorias-router.js";
+import authRouter from "./src/routes/auth-router.js";
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/productos",productsrouter); 
 app.use("/api/categorias",categoriasrouter);
+app.use("/api/auth",authRouter);
 
 const PORT = 3000;
 

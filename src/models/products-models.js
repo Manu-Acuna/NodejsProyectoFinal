@@ -1,95 +1,78 @@
-import { writeFile } from "fs/promises";
-import {readFile} from "fs/promises";
+// import {readCatalog, writeCatalog} from "./catalog.js";
+import {collection, addDoc, getDocs, getDoc, doc, deleteDoc, updateDoc} from "firebase/firestore";
+import {db} from "../config/firebase.js";
 
-const dataURL = new URL("../../data/catalog.json", import.meta.url);
+const productsCollection = collection(db, "productos");
 
-// console.log(dataURL);
+export const obtener = async ({categoriaId}) => {
 
-const readCatalog = async () => {
-    const catalogJSON = await readFile(dataURL, "utf-8");
-    const catalog = JSON.parse(catalogJSON);
-    return catalog;
-};
-
-const writeCatalog = async (catalog) => {
-    const catalogJSON = JSON.stringify(catalog, null, 2);
-    await writeFile(dataURL, catalogJSON, "utf-8");
-};
-
-export const getProductos = async (req, res) => {
-    // const categoriaId = req.query.categoriaId;
-    const {productos} = await readCatalog(); //
-    const {categoriaId} = req.query || {}; // leer
-    if(!categoriaId){
-        return res.json(productos);
-    } else {
-        const productosFiltrados = productos.filter(p => p.categoriaId === parseInt(categoriaId));
-        res.json(productosFiltrados);
+    const productsSnapshot = await getDocs(productsCollection);
+    const productos = productsSnapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
+    
+    if(categoriaId) {
+        return productos.filter(p => p.categoriaId === parseInt(categoriaId));
     }
+    
+    return productos;
+}
+
+export const obtenerPorId = async (id) => {
+
+    const docRef = doc(productsCollection, id);
+    const docSnapshot = await getDoc(docRef); 
+    
+    if(!docSnapshot.exists()) {
+        return null;
+    }
+
+    return {id: docSnapshot.id, ...docSnapshot.data()};
 };
 
-export const getProductoById = async (req, res) => {
-    const {id} = req.params;
-    const {productos} = await readCatalog();
-    const producto = productos.find(p => p.id === parseInt(id));
-    producto ? res.json(producto) : res.status(404).json({error: "Producto no encontrado"});
-};
+export const crear = async ({nombre, precio, stock, categoriaId}) => {
 
-export const crearProducto = async ({nombre, precio, stock, categoriaId}) => {
-
-    const catalog = await readCatalog();
-
-    const ids = catalog.productos.map((p) => Number(p.id));
-    const nextId = Math.max(0, ...ids) + 1;
-
-    const nuevoProducto = {
-        id: nextId,
+    const productRef = await addDoc(productsCollection, {
         nombre,
         precio,
         stock,
-        categoriaId 
-    };
-    
-    catalog.productos.push(nuevoProducto);
-    await writeCatalog(catalog);
-    return nuevoProducto;
+        categoriaId
+    });
+
+    return {id: productRef.id, nombre, precio, stock, categoriaId};
+
 };
 
-export const eliminarProducto = async (id) => {
+export const eliminar = async (id) => {
     
-    const catalog = await readCatalog();
-    const index = catalog.productos.findIndex(p => p.id === parseInt(id));
-    if(index !== -1) {
-        catalog.productos.splice(index, 1);
-        await writeCatalog(catalog);
-        return true;
+    const docRef = doc(productsCollection, id);
+    const docSnapshot = await getDoc(docRef);
+
+    if(!docSnapshot.exists()) {
+        return null;
     }
-    return false; 
+
+    await deleteDoc(docRef);
+
+    return {id: docSnapshot.id, ...docSnapshot.data()};
 };
 
-export const actualizarProducto = async (id, {nombre, precio, stock, categoriaId}) => {
-    const catalog = await readCatalog();
-    const index = catalog.productos.findIndex(p => p.id === parseInt(id));
-    if(index !== -1) {
-        const productoActualizado = {
-            id: parseInt(id),
-            nombre,
-            precio,
-            stock,
-            categoriaId
-        };
-        catalog.productos[index] = productoActualizado;
-        await writeCatalog(catalog);
-        return productoActualizado;
+export const actualizar = async (id, {nombre, precio, stock, categoriaId}) => {
+    const docRef = doc(productsCollection, id);
+    const docSnapshot = await getDoc(docRef);
+
+    if(!docSnapshot.exists()) {
+        return null;
     }
-    return null;
+
+    await updateDoc(docRef, {nombre, precio, stock, categoriaId});
+
+    return {id: docSnapshot.id, nombre, precio, stock, categoriaId};
 }
 
 export const actualizarStock = async () => {
 
 }
 
-export const modificarPrecio = async(id, nuevoPrecio) => {
+export const modificarPrecio = async (id, nuevoPrecio) => {
     const catalog = await readCatalog();
     const index = catalog.productos.findIndex(p => p.id === parseInt(id));
     if(index !== -1) {

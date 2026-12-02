@@ -1,23 +1,62 @@
 import * as productsModel from '../models/products-models.js';
 
-export const  getProducts =  productsModel.getProductos;
-
-export const getProductById = productsModel.getProductoById;
-
-export const createProduct = async (req, res) => {
-    const {nombre, precio, stock, categoriaId} = req.body ?? {};
-
-    if(!nombre || !precio || !stock || !categoriaId) {
-        return res.status(422).json({error: "Faltan datos del producto"});
+export const obtenerProductos = async (req, res) => {
+    try {
+        const {categoriaId} = req.query || {};
+        const productos = await productsModel.obtener({categoriaId});
+        res.json(productos);
+    } catch (error) {
+        res.status(500).json({error: "Error al obtener los productos"});
     }
-    const newProduct = await productsModel.crearProducto({nombre, precio, stock, categoriaId});
-    res.status(201).json(newProduct);
-    console.log("Producto creado:", newProduct);
+}        
+
+export const obtenerProductoPorId = async (req, res) => {
+    try {
+        const {id} = req.params;
+        const producto = await productsModel.obtenerPorId(id);
+        producto ? res.json(producto) : res.status(404).json({error: "Producto no encontrado"});
+    } catch (error) {
+        res.status(500).json({error: "Error al obtener el producto"});
+    }
+}
+
+export const crearProducto = async (req, res) => {
+    try {
+        const {nombre, precio, stock, categoriaId} = req.body ?? {};
+        if(!nombre || !precio || !stock || !categoriaId) {
+            return res.status(422).json({error: "Faltan datos del producto"});
+        }
+        const newProduct = await productsModel.crear({nombre, precio, stock, categoriaId});
+        res.status(201).json(newProduct);
+        console.log("Producto creado:", newProduct);
+    } catch (error) {
+        res.status(500).json({error: "Error al crear el producto"});
+    }
+    
 };
 
-export const deleteProduct = async (req, res) => {
-    const {id} = req.params;
-    const deleted = await productsModel.eliminarProducto(id);
+export const eliminarProducto = async (req, res) => {
+    try {
+        const {id} = req.params;
+        const deleted = await productsModel.eliminar(id);
+        deleted ? res.json({message: "Producto eliminado"}) : res.status(404).json({error: "Producto no encontrado"});
+    } catch (error) {
+        res.status(500).json({error: "Error al eliminar el producto"});
+    }
+}
 
-    deleted ? res.json({message: "Producto eliminado"}) : res.status(404).json({error: "Producto no encontrado"});
+export const actualizarProducto = async (req, res) => {
+    try {
+        const {id} = req.params;
+        const {nombre, precio, stock, categoriaId} = req.body ?? {};
+
+        if(!nombre || !precio || !stock || !categoriaId) {
+            return res.status(422).json({error: "Faltan datos del producto"});
+        }
+
+        const updatedProduct = await productsModel.actualizar(id, {nombre, precio, stock, categoriaId});
+        res.json(updatedProduct);
+    } catch (error) {
+        res.status(500).json({error: "Error al actualizar el producto"});
+    }
 }
